@@ -1,0 +1,114 @@
+{
+  "id": "shotoku",
+  "name": "聖徳太子",
+  "style": "caricature",
+  "width": 512,
+  "height": 512,
+  "base": "shotoku/base.png",
+  "portrait": "shotoku/portrait.png",
+  "reference": "shotoku/reference.png",
+  "parts": [
+    {
+      "id": "left-brow",
+      "name": "左眉",
+      "src": "shotoku/left-brow.png",
+      "width": 85,
+      "height": 28,
+      "pivot": {
+        "x": 42.5,
+        "y": 14
+      },
+      "target": {
+        "x": 183.5,
+        "y": 262,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "right-brow",
+      "name": "右眉",
+      "src": "shotoku/right-brow.png",
+      "width": 85,
+      "height": 28,
+      "pivot": {
+        "x": 42.5,
+        "y": 14
+      },
+      "target": {
+        "x": 329.5,
+        "y": 262,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "left-eye",
+      "name": "左目",
+      "src": "shotoku/left-eye.png",
+      "width": 78,
+      "height": 29,
+      "pivot": {
+        "x": 39,
+        "y": 14.5
+      },
+      "target": {
+        "x": 183,
+        "y": 304.5,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "right-eye",
+      "name": "右目",
+      "src": "shotoku/right-eye.png",
+      "width": 78,
+      "height": 29,
+      "pivot": {
+        "x": 39,
+        "y": 14.5
+      },
+      "target": {
+        "x": 329,
+        "y": 304.5,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "nose",
+      "name": "鼻",
+      "src": "shotoku/nose.png",
+      "width": 64,
+      "height": 75,
+      "pivot": {
+        "x": 32,
+        "y": 37.5
+      },
+      "target": {
+        "x": 256,
+        "y": 362.5,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "mouth",
+      "name": "口",
+      "src": "shotoku/mouth.png",
+      "width": 132,
+      "height": 88,
+      "pivot": {
+        "x": 66,
+        "y": 44
+      },
+      "target": {
+        "x": 256,
+        "y": 438,
+        "angleRadians": 0
+      }
+    }
+  ],
+  "bounds": {
+    "x": 89,
+    "y": 10,
+    "width": 336,
+    "height": 485
+  }
+}

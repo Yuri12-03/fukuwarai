@@ -8,3 +8,4 @@ dist/
 tmp/
 issue-drafts.json
 *.tsbuildinfo
+art/faces/discarded/

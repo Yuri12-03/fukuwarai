@@ -1,0 +1,114 @@
+{
+  "id": "trump",
+  "name": "トランプ",
+  "style": "caricature",
+  "width": 512,
+  "height": 512,
+  "base": "trump/base.png",
+  "portrait": "trump/portrait.png",
+  "reference": "trump/reference.png",
+  "parts": [
+    {
+      "id": "left-brow",
+      "name": "左眉",
+      "src": "trump/left-brow.png",
+      "width": 100,
+      "height": 40,
+      "pivot": {
+        "x": 50,
+        "y": 20
+      },
+      "target": {
+        "x": 174,
+        "y": 224,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "right-brow",
+      "name": "右眉",
+      "src": "trump/right-brow.png",
+      "width": 100,
+      "height": 40,
+      "pivot": {
+        "x": 50,
+        "y": 20
+      },
+      "target": {
+        "x": 338,
+        "y": 224,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "left-eye",
+      "name": "左目",
+      "src": "trump/left-eye.png",
+      "width": 98,
+      "height": 57,
+      "pivot": {
+        "x": 49,
+        "y": 28.5
+      },
+      "target": {
+        "x": 174,
+        "y": 272.5,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "right-eye",
+      "name": "右目",
+      "src": "trump/right-eye.png",
+      "width": 98,
+      "height": 58,
+      "pivot": {
+        "x": 49,
+        "y": 29
+      },
+      "target": {
+        "x": 338,
+        "y": 272,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "nose",
+      "name": "鼻",
+      "src": "trump/nose.png",
+      "width": 78,
+      "height": 81,
+      "pivot": {
+        "x": 39,
+        "y": 40.5
+      },
+      "target": {
+        "x": 256,
+        "y": 340.5,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "mouth",
+      "name": "口",
+      "src": "trump/mouth.png",
+      "width": 114,
+      "height": 35,
+      "pivot": {
+        "x": 57,
+        "y": 17.5
+      },
+      "target": {
+        "x": 256,
+        "y": 404.5,
+        "angleRadians": 0
+      }
+    }
+  ],
+  "bounds": {
+    "x": 61,
+    "y": 37,
+    "width": 395,
+    "height": 455
+  }
+}

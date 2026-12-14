@@ -1,0 +1,150 @@
+{
+  "id": "yosano",
+  "name": "与謝野晶子",
+  "style": "realistic-monochrome",
+  "width": 512,
+  "height": 512,
+  "base": "yosano/base.png",
+  "portrait": "yosano/portrait.png",
+  "reference": "yosano/reference.png",
+  "parts": [
+    {
+      "id": "left-brow",
+      "name": "左眉",
+      "src": "yosano/left-brow.png",
+      "width": 111,
+      "height": 44,
+      "pivot": {
+        "x": 55.5,
+        "y": 22
+      },
+      "target": {
+        "x": 180.5,
+        "y": 230,
+        "angleRadians": 0
+      },
+      "sourceRect": {
+        "left": 125,
+        "top": 208,
+        "width": 111,
+        "height": 44
+      }
+    },
+    {
+      "id": "right-brow",
+      "name": "右眉",
+      "src": "yosano/right-brow.png",
+      "width": 110,
+      "height": 44,
+      "pivot": {
+        "x": 55,
+        "y": 22
+      },
+      "target": {
+        "x": 322,
+        "y": 230,
+        "angleRadians": 0
+      },
+      "sourceRect": {
+        "left": 267,
+        "top": 208,
+        "width": 110,
+        "height": 44
+      }
+    },
+    {
+      "id": "left-eye",
+      "name": "左目",
+      "src": "yosano/left-eye.png",
+      "width": 106,
+      "height": 50,
+      "pivot": {
+        "x": 53,
+        "y": 25
+      },
+      "target": {
+        "x": 181,
+        "y": 275,
+        "angleRadians": 0
+      },
+      "sourceRect": {
+        "left": 128,
+        "top": 250,
+        "width": 106,
+        "height": 50
+      }
+    },
+    {
+      "id": "right-eye",
+      "name": "右目",
+      "src": "yosano/right-eye.png",
+      "width": 100,
+      "height": 50,
+      "pivot": {
+        "x": 50,
+        "y": 25
+      },
+      "target": {
+        "x": 324,
+        "y": 274,
+        "angleRadians": 0
+      },
+      "sourceRect": {
+        "left": 274,
+        "top": 249,
+        "width": 100,
+        "height": 50
+      }
+    },
+    {
+      "id": "nose",
+      "name": "鼻",
+      "src": "yosano/nose.png",
+      "width": 99,
+      "height": 100,
+      "pivot": {
+        "x": 49.5,
+        "y": 50
+      },
+      "target": {
+        "x": 245.5,
+        "y": 342,
+        "angleRadians": 0
+      },
+      "sourceRect": {
+        "left": 196,
+        "top": 292,
+        "width": 99,
+        "height": 100
+      }
+    },
+    {
+      "id": "mouth",
+      "name": "口",
+      "src": "yosano/mouth.png",
+      "width": 108,
+      "height": 51,
+      "pivot": {
+        "x": 54,
+        "y": 25.5
+      },
+      "target": {
+        "x": 244,
+        "y": 418.5,
+        "angleRadians": 0
+      },
+      "sourceRect": {
+        "left": 190,
+        "top": 393,
+        "width": 108,
+        "height": 51
+      }
+    }
+  ],
+  "bounds": {
+    "x": 26,
+    "y": 7,
+    "width": 460,
+    "height": 498
+  }
+}
