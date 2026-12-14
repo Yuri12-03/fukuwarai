@@ -1,0 +1,66 @@
+:root {
+  font-family: "Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  color: #25352d;
+  background: #f6f3ec;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button:focus-visible { outline: 3px solid #b65b3b; outline-offset: 4px; }
+h1, p { margin: 0; }
+h1:focus { outline: none; }
+.page { max-width: 1040px; padding: 0 32px; margin: 0 auto; }
+.site-header { padding: 24px 0; border-bottom: 1px solid #ddded3; font-size: 14px; font-weight: 700; }
+h1 { font-size: 24px; font-weight: 700; }
+.selection-screen { padding: 60px 0; }
+.selection-screen h1 { text-align: center; margin-bottom: 36px; }
+.face-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.face-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 30px 12px 25px; border: 2px solid #ddded3; border-radius: 12px; background: #fcfbf7; color: inherit; transition: border-color 120ms, background-color 120ms; }
+.face-option:hover { border-color: #a4ae9f; }
+.face-option[aria-pressed="true"] { border-color: #324b3b; background: #edf0e7; }
+.portrait-placeholder { display: grid; place-items: center; width: 112px; height: 140px; max-width: 100%; border: 1px dashed #c9cabe; border-radius: 50%; color: #777f72; font-size: 11px; }
+.person-name { font-size: 15px; font-weight: 700; }
+.selected-mark { position: absolute; top: 12px; right: 14px; visibility: hidden; font-size: 15px; }
+.face-option[aria-pressed="true"] .selected-mark { visibility: visible; }
+.selection-actions { display: flex; justify-content: center; margin-top: 32px; }
+.primary-button { min-width: 160px; padding: 13px 24px; border: 1px solid #324b3b; border-radius: 8px; background: #324b3b; color: white; font-size: 14px; font-weight: 700; }
+.primary-button:not(:disabled):hover { background: #243a2b; }
+.primary-button:disabled { border-color: #d9ddcf; background: #d9ddcf; color: #67725f; }
+.game-screen { padding: 24px 0 32px; }
+.game-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.game-heading h1 { font-size: 18px; }
+.back-button { padding: 8px 0; border: 0; background: transparent; color: #657064; font-size: 12px; }
+.back-button:hover { color: #25352d; text-decoration: underline; }
+.canvas-wrap { position: relative; background: #fcfbf7; border: 1px solid #ddded3; border-radius: 12px; overflow: hidden; }
+#game-canvas { display: block; width: 100%; height: clamp(280px, calc(100dvh - 255px), 600px); }
+.canvas-message { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+.canvas-message p { font-size: 13px; color: #767d70; }
+.joint-control { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 22px 0 0; font-size: 14px; }
+.angle { min-width: 48px; font-family: monospace; font-size: 24px; text-align: right; }
+.key-guide { display: flex; align-items: center; gap: 5px; color: #657064; font-size: 12px; }
+.confirm-guide { margin-left: 14px; }
+kbd { display: inline-block; border: 1px solid #d9dcd0; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: #fcfbf7; font-size: 11px; font-family: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .face-option { transition: none; }
+}
+@media (max-width: 760px) {
+  .page { padding: 0 20px; }
+  .selection-screen { padding: 36px 0; }
+  .face-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .face-option { padding: 24px 10px 20px; gap: 16px; }
+  .portrait-placeholder { width: 90px; height: 105px; }
+  .joint-control { flex-wrap: wrap; column-gap: 20px; row-gap: 14px; }
+  .key-guide { flex-basis: 100%; justify-content: center; }
+}
+@media (max-width: 390px) {
+  .page { padding: 0 16px; }
+  .person-name { font-size: 13px; }
+  .selection-screen h1 { margin-bottom: 24px; }
+}

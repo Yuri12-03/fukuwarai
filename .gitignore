@@ -1,0 +1,10 @@
+node_modules/
+.npm-cache/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+tmp/
+issue-drafts.json
+*.tsbuildinfo
