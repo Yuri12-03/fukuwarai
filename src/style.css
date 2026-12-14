@@ -25,7 +25,7 @@ h1 { font-size: 24px; font-weight: 700; }
 .face-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 30px 12px 25px; border: 2px solid #ddded3; border-radius: 12px; background: #fcfbf7; color: inherit; transition: border-color 120ms, background-color 120ms; }
 .face-option:hover { border-color: #a4ae9f; }
 .face-option[aria-pressed="true"] { border-color: #324b3b; background: #edf0e7; }
-.portrait-placeholder { display: grid; place-items: center; width: 112px; height: 140px; max-width: 100%; border: 1px dashed #c9cabe; border-radius: 50%; color: #777f72; font-size: 11px; }
+.portrait { display: block; width: 100%; max-width: 180px; height: auto; aspect-ratio: 1; object-fit: contain; }
 .person-name { font-size: 15px; font-weight: 700; }
 .selected-mark { position: absolute; top: 12px; right: 14px; visibility: hidden; font-size: 15px; }
 .face-option[aria-pressed="true"] .selected-mark { visibility: visible; }
@@ -57,7 +57,7 @@ kbd { display: inline-block; border: 1px solid #d9dcd0; border-bottom-width: 2px
   .selection-screen { padding: 36px 0; }
   .face-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .face-option { padding: 24px 10px 20px; gap: 16px; }
-  .portrait-placeholder { width: 90px; height: 105px; }
+  .portrait { max-width: 140px; }
   .joint-control { flex-wrap: wrap; column-gap: 20px; row-gap: 14px; }
   .key-guide { flex-basis: 100%; justify-content: center; }
 }

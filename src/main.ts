@@ -2,12 +2,13 @@ import './style.css';
 import { mountCanvas } from './canvas';
 import { INITIAL_JOINT_ANGLES } from './arm-config.js';
 import { mountArmInput } from './arm-input.js';
+import { FACES, faceAssetUrl } from './face-assets.js';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('アプリの表示先が見つかりません。');
 const app = root;
 
-const people = ['トランプ', '高市早苗', '与謝野晶子', '聖徳太子'] as const;
+const people = FACES;
 let selectedPerson: number | null = null;
 let disposeCanvas: (() => void) | undefined;
 let disposeEvents: (() => void) | undefined;
@@ -34,11 +35,11 @@ function showSelection(): void {
     <section class="selection-screen" aria-labelledby="screen-title">
       <h1 id="screen-title" tabindex="-1">顔を選択</h1>
       <div class="face-grid" role="group" aria-label="福笑いをする人物">
-        ${people.map((name, index) => `
+        ${people.map((face, index) => `
           <button class="face-option" type="button" data-person="${index}"
             aria-pressed="${selectedPerson === index}">
-            <span class="portrait-placeholder" aria-hidden="true">画像準備中</span>
-            <span class="person-name">${name}</span>
+            <img class="portrait" src="${faceAssetUrl(face.reference)}" alt="${face.name}の正面イラスト" width="512" height="512" />
+            <span class="person-name">${face.name}</span>
             <span class="selected-mark" aria-hidden="true">✓</span>
           </button>
         `).join('')}
@@ -66,8 +67,9 @@ function showSelection(): void {
 
 function showGame(): void {
   if (selectedPerson === null) return;
-  const person = people[selectedPerson];
-  if (!person) return;
+  const face = people[selectedPerson];
+  if (!face) return;
+  const person = face.name;
 
   const signal = renderScreen(`
     <section class="game-screen" aria-labelledby="screen-title">
@@ -81,7 +83,7 @@ function showGame(): void {
         </canvas>
         <div id="arm-message" class="canvas-message">
           <p id="arm-status">アーム操作</p>
-          <button id="arm-start" class="primary-button" type="button">操作を開始</button>
+          <button id="arm-start" class="primary-button" type="button" disabled>操作を開始</button>
         </div>
       </div>
       <div class="joint-control" aria-label="現在の関節">
@@ -94,7 +96,7 @@ function showGame(): void {
 
   const canvas = app.querySelector<HTMLCanvasElement>('#game-canvas');
   if (!canvas) throw new Error('Canvasが見つかりません。');
-  const drawing = mountCanvas(canvas);
+  const drawing = mountCanvas(canvas, face);
   const message = app.querySelector<HTMLDivElement>('#arm-message');
   const status = app.querySelector<HTMLParagraphElement>('#arm-status');
   const start = app.querySelector<HTMLButtonElement>('#arm-start');
@@ -105,6 +107,7 @@ function showGame(): void {
     const editing = state.phase === 'editing';
     const complete = state.phase === 'complete';
     drawing.update(state.anglesRadians, editing ? state.activeJoint : null);
+    drawing.showReference(state.phase === 'ready');
     if (message) message.hidden = editing;
     if (status) status.textContent = complete ? '3関節を確定しました' : 'アーム操作';
     if (start) start.textContent = complete ? 'もう一度' : '操作を開始';
@@ -113,6 +116,11 @@ function showGame(): void {
     if (angle) angle.textContent = complete
       ? state.anglesRadians.map(formatAngle).join(' / ')
       : formatAngle(state.anglesRadians[state.activeJoint]);
+  });
+  drawing.ready.then(() => {
+    if (!signal.aborted && start) start.disabled = false;
+  }).catch(() => {
+    if (!signal.aborted && status) status.textContent = '画像を読み込めませんでした。再読み込みしてください。';
   });
   start?.addEventListener('click', () => input.start(), { signal });
   disposeCanvas = () => {

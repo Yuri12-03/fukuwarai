@@ -1,0 +1,114 @@
+{
+  "id": "takaichi",
+  "name": "高市早苗",
+  "style": "caricature",
+  "width": 512,
+  "height": 512,
+  "base": "takaichi/base.png",
+  "portrait": "takaichi/portrait.png",
+  "reference": "takaichi/reference.png",
+  "parts": [
+    {
+      "id": "left-brow",
+      "name": "左眉",
+      "src": "takaichi/left-brow.png",
+      "width": 82,
+      "height": 24,
+      "pivot": {
+        "x": 41,
+        "y": 12
+      },
+      "target": {
+        "x": 178,
+        "y": 232,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "right-brow",
+      "name": "右眉",
+      "src": "takaichi/right-brow.png",
+      "width": 82,
+      "height": 24,
+      "pivot": {
+        "x": 41,
+        "y": 12
+      },
+      "target": {
+        "x": 334,
+        "y": 232,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "left-eye",
+      "name": "左目",
+      "src": "takaichi/left-eye.png",
+      "width": 82,
+      "height": 36,
+      "pivot": {
+        "x": 41,
+        "y": 18
+      },
+      "target": {
+        "x": 178,
+        "y": 274,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "right-eye",
+      "name": "右目",
+      "src": "takaichi/right-eye.png",
+      "width": 82,
+      "height": 37,
+      "pivot": {
+        "x": 41,
+        "y": 18.5
+      },
+      "target": {
+        "x": 334,
+        "y": 274.5,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "nose",
+      "name": "鼻",
+      "src": "takaichi/nose.png",
+      "width": 62,
+      "height": 74,
+      "pivot": {
+        "x": 31,
+        "y": 37
+      },
+      "target": {
+        "x": 256,
+        "y": 346,
+        "angleRadians": 0
+      }
+    },
+    {
+      "id": "mouth",
+      "name": "口",
+      "src": "takaichi/mouth.png",
+      "width": 104,
+      "height": 31,
+      "pivot": {
+        "x": 52,
+        "y": 15.5
+      },
+      "target": {
+        "x": 256,
+        "y": 412.5,
+        "angleRadians": 0
+      }
+    }
+  ],
+  "bounds": {
+    "x": 64,
+    "y": 13,
+    "width": 388,
+    "height": 484
+  }
+}
