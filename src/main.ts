@@ -1,6 +1,7 @@
 import './style.css';
 import { mountCanvas } from './canvas';
 import { INITIAL_JOINT_ANGLES } from './arm-config.js';
+import { mountArmInput } from './arm-input.js';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('アプリの表示先が見つかりません。');
@@ -75,17 +76,17 @@ function showGame(): void {
         <h1 id="screen-title" tabindex="-1">${person}</h1>
       </div>
       <div class="canvas-wrap">
-        <canvas id="game-canvas" aria-label="${person}の福笑いの描画領域。左下の土台から3本のリンクと関節、手先を表示。初期角度は45度・0度・0度。">
+        <canvas id="game-canvas" tabindex="0" aria-label="${person}のアーム操作。左右キーで角度を調整し、Enterで関節を確定します。">
           ゲームの表示にはCanvasに対応したブラウザが必要です。
         </canvas>
-        <div class="canvas-message">
-          <p>イラスト準備中</p>
-          <button class="primary-button" type="button" disabled>スタート</button>
+        <div id="arm-message" class="canvas-message">
+          <p id="arm-status">アーム操作</p>
+          <button id="arm-start" class="primary-button" type="button">操作を開始</button>
         </div>
       </div>
       <div class="joint-control" aria-label="現在の関節">
-        <span>第1関節</span>
-        <output class="angle" aria-label="関節の角度">${Math.round(INITIAL_JOINT_ANGLES[0] * 180 / Math.PI)}°</output>
+        <span id="joint-label" aria-live="polite">第1関節</span>
+        <output id="joint-angle" class="angle" aria-label="関節の角度" aria-live="off">${Math.round(INITIAL_JOINT_ANGLES[0] * 180 / Math.PI)}°</output>
         <span class="key-guide"><kbd>←</kbd> <kbd>→</kbd> 調整 <span class="confirm-guide"><kbd>Enter</kbd> 確定</span></span>
       </div>
     </section>
@@ -93,7 +94,31 @@ function showGame(): void {
 
   const canvas = app.querySelector<HTMLCanvasElement>('#game-canvas');
   if (!canvas) throw new Error('Canvasが見つかりません。');
-  disposeCanvas = mountCanvas(canvas);
+  const drawing = mountCanvas(canvas);
+  const message = app.querySelector<HTMLDivElement>('#arm-message');
+  const status = app.querySelector<HTMLParagraphElement>('#arm-status');
+  const start = app.querySelector<HTMLButtonElement>('#arm-start');
+  const jointLabel = app.querySelector<HTMLSpanElement>('#joint-label');
+  const angle = app.querySelector<HTMLOutputElement>('#joint-angle');
+  const formatAngle = (radians: number) => `${Number((radians * 180 / Math.PI).toFixed(1))}°`;
+  const input = mountArmInput(canvas, (state) => {
+    const editing = state.phase === 'editing';
+    const complete = state.phase === 'complete';
+    drawing.update(state.anglesRadians, editing ? state.activeJoint : null);
+    if (message) message.hidden = editing;
+    if (status) status.textContent = complete ? '3関節を確定しました' : 'アーム操作';
+    if (start) start.textContent = complete ? 'もう一度' : '操作を開始';
+    const label = complete ? '確定角度（第1・第2・第3）' : `第${state.activeJoint + 1}関節`;
+    if (jointLabel && jointLabel.textContent !== label) jointLabel.textContent = label;
+    if (angle) angle.textContent = complete
+      ? state.anglesRadians.map(formatAngle).join(' / ')
+      : formatAngle(state.anglesRadians[state.activeJoint]);
+  });
+  start?.addEventListener('click', () => input.start(), { signal });
+  disposeCanvas = () => {
+    input.dispose();
+    drawing.dispose();
+  };
   app.querySelector('#back-button')?.addEventListener('click', showSelection, { signal });
 }
 

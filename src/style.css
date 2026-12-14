@@ -9,6 +9,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; min-width: 320px; }
 button { font: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -39,10 +40,11 @@ h1 { font-size: 24px; font-weight: 700; }
 .back-button:hover { color: #25352d; text-decoration: underline; }
 .canvas-wrap { position: relative; background: #fcfbf7; border: 1px solid #ddded3; border-radius: 12px; overflow: hidden; }
 #game-canvas { display: block; width: 100%; height: clamp(280px, calc(100dvh - 255px), 600px); }
+#game-canvas:focus-visible { outline: 2px solid #a4ae9f; outline-offset: -3px; }
 .canvas-message { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .canvas-message p { font-size: 13px; color: #767d70; }
 .joint-control { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 22px 0 0; font-size: 14px; }
-.angle { min-width: 48px; font-family: monospace; font-size: 24px; text-align: right; }
+.angle { min-width: 48px; font-family: monospace; font-size: 24px; text-align: right; overflow-wrap: anywhere; }
 .key-guide { display: flex; align-items: center; gap: 5px; color: #657064; font-size: 12px; }
 .confirm-guide { margin-left: 14px; }
 kbd { display: inline-block; border: 1px solid #d9dcd0; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: #fcfbf7; font-size: 11px; font-family: inherit; }

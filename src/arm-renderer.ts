@@ -7,7 +7,7 @@ export function drawArm(
   context: CanvasRenderingContext2D,
   pose: ArmPose,
   viewport: ArmViewport,
-  activeJoint: 0 | 1 | 2 = 0,
+  activeJoint: 0 | 1 | 2 | null = 0,
 ): void {
   const joints = pose.jointFrames.map((frame) => toCanvasPoint(frame.origin, viewport));
   const base = joints[0];
