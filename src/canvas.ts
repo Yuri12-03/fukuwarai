@@ -5,7 +5,9 @@ import { forwardKinematics } from './kinematics.js';
 import type { Triple } from './kinematics.js';
 import { loadFaceImages } from './face-assets.js';
 import type { FaceAsset, LoadedFace } from './face-assets.js';
-import { drawReferenceFace } from './face-renderer.js';
+import { drawCarriedPart, drawReferenceFace } from './face-renderer.js';
+import { createPuzzleState, tipPlacement } from './part-placement.js';
+import type { PuzzleState } from './part-placement.js';
 
 /** 描画の更新と破棄を分け、キー操作から角度を反映できるようにする。 */
 export function mountCanvas(canvas: HTMLCanvasElement, face: FaceAsset) {
@@ -15,7 +17,8 @@ export function mountCanvas(canvas: HTMLCanvasElement, face: FaceAsset) {
   let pose = forwardKinematics(ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES);
   let activeJoint: 0 | 1 | 2 | null = null;
   let loadedFace: LoadedFace | undefined;
-  let referenceVisible = true;
+  let puzzle = createPuzzleState();
+  let angles = INITIAL_JOINT_ANGLES;
   let disposed = false;
 
   function draw(): void {
@@ -41,8 +44,15 @@ export function mountCanvas(canvas: HTMLCanvasElement, face: FaceAsset) {
       }
     }
     const viewport = createArmViewport(width, height);
-    if (referenceVisible && loadedFace) drawReferenceFace(context, face, loadedFace, width, height);
-    if (!referenceVisible) drawArm(context, pose, viewport, activeJoint);
+    if (loadedFace && puzzle.phase !== 'playing') {
+      drawReferenceFace(context, face, loadedFace, width, height,
+        puzzle.phase === 'complete' ? puzzle.placements : undefined);
+    }
+    if (puzzle.phase === 'playing') {
+      drawArm(context, pose, viewport, activeJoint);
+      if (loadedFace) drawCarriedPart(context, face, loadedFace, puzzle.placements.length,
+        tipPlacement(angles, face.bounds, width, height), width, height);
+    }
   }
 
   const observer = new ResizeObserver(draw);
@@ -57,12 +67,13 @@ export function mountCanvas(canvas: HTMLCanvasElement, face: FaceAsset) {
 
   return {
     ready,
-    showReference(visible: boolean): void {
-      if (referenceVisible === visible) return;
-      referenceVisible = visible;
-      draw();
+    currentPlacement(anglesRadians: Triple) {
+      const { width, height } = canvas.getBoundingClientRect();
+      return tipPlacement(anglesRadians, face.bounds, width, height);
     },
-    update(anglesRadians: Triple, joint: 0 | 1 | 2 | null): void {
+    update(anglesRadians: Triple, joint: 0 | 1 | 2 | null, state: PuzzleState): void {
+      puzzle = state;
+      angles = anglesRadians;
       pose = forwardKinematics(ARM_LINK_LENGTHS, anglesRadians);
       activeJoint = joint;
       draw();
