@@ -35,6 +35,7 @@ npm run dev
 | --- | --- |
 | `npm run dev` | 開発サーバーを起動 |
 | `npm run check` | TypeScriptの型チェック |
+| `npm test` | 関節の位置計算を既知の姿勢と幾何学の性質で検証 |
 | `npm run build` | 型チェック後、公開用ファイルを `dist/` に生成 |
 | `npm run preview` | ビルド済みファイルをローカルで確認 |
 
@@ -44,8 +45,14 @@ npm run dev
 index.html       エントリーポイント
 src/main.ts      画面・操作パネルの土台
 src/canvas.ts    高DPI・リサイズに対応したCanvasの初期化
+src/kinematics.ts 回転行列と平行移動の合成による順運動学
+src/arm-config.ts リンク長5:4:3・初期角度45°/0°/0°
 src/style.css    画面のスタイル
+tests/           位置計算の自動テスト
+docs/kinematics.md 授業資料の式とコードの対応
 ```
 
-関節の位置計算はIssue #3、アーム描画はIssue #4、操作機能はIssue #5で実装します。
+Issue #3で、描画と独立した関節の位置計算を実装しました。
+計算方法と授業資料との対応は[位置計算の説明](docs/kinematics.md)を参照してください。
+アーム描画はIssue #4、操作機能はIssue #5で実装します。
 GitHub Pagesへのデプロイ設定はIssue #13で追加します。
