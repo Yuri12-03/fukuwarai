@@ -3,101 +3,104 @@ import { mountCanvas } from './canvas';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('アプリの表示先が見つかりません。');
+const app = root;
 
-const people = ['トランプ', '高市早苗', '与謝野晶子', '聖徳太子'];
+const people = ['トランプ', '高市早苗', '与謝野晶子', '聖徳太子'] as const;
+let selectedPerson: number | null = null;
+let disposeCanvas: (() => void) | undefined;
+let disposeEvents: (() => void) | undefined;
 
-root.innerHTML = `
-  <div class="page">
-    <header class="site-header">
-      <a class="brand" href="./" aria-label="ロボットアーム福笑い ホーム">
-        <span class="brand-mark" aria-hidden="true">福</span>
-        <span>ロボットアーム福笑い</span>
-      </a>
-      <span class="status"><span aria-hidden="true"></span>制作中プレビュー</span>
-    </header>
+function renderScreen(content: string): AbortSignal {
+  disposeCanvas?.();
+  disposeCanvas = undefined;
+  disposeEvents?.();
+  const controller = new AbortController();
+  disposeEvents = () => controller.abort();
 
-    <main>
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <h1 id="page-title">ロボットアーム福笑い</h1>
-        </div>
-      </section>
+  app.innerHTML = `
+    <div class="page">
+      <header class="site-header">ロボットアーム福笑い</header>
+      <main>${content}</main>
+    </div>
+  `;
+  app.querySelector<HTMLElement>('h1')?.focus();
+  return controller.signal;
+}
 
-      <div class="workspace">
-        <section class="board-panel" aria-labelledby="board-title">
-          <div class="panel-heading">
-            <h2 id="board-title"><span class="section-number">01</span>ゲーム画面</h2>
-          </div>
-          <div class="canvas-wrap">
-            <canvas id="game-canvas" aria-label="福笑いの描画領域。現在は画面の土台のみ表示しています。">
-              ゲームの表示にはCanvasに対応したブラウザが必要です。
-            </canvas>
-            <div class="canvas-message">
-              <p>ゲーム画面は準備中です。</p>
-            </div>
-            <div class="board-corner top-left" aria-hidden="true"></div>
-            <div class="board-corner bottom-right" aria-hidden="true"></div>
-          </div>
-          <div class="board-footer">
-            <span>パーツ数：6</span>
-            <span>制限時間なし</span>
-          </div>
-        </section>
-
-        <aside class="controls" aria-label="ゲームの設定と操作">
-          <section class="control-card" aria-labelledby="face-title">
-            <h2 id="face-title"><span class="section-number">02</span>顔を選ぶ</h2>
-            <div class="face-grid">
-              ${people.map((name, i) => `
-                <button class="face-option" type="button" disabled>
-                  <span class="portrait-placeholder" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-                  <span>${name}</span>
-                </button>
-              `).join('')}
-            </div>
-            <p class="helper">正面向きのイラストを準備中です。</p>
-          </section>
-
-          <section class="control-card" aria-labelledby="joint-title">
-            <h2 id="joint-title"><span class="section-number">03</span>関節を操作する</h2>
-            <div class="joint-list">
-              ${[1, 2, 3].map((number) => `
-                <div class="joint-row">
-                  <div class="joint-label">
-                    <label for="joint-${number}">第${number}関節</label>
-                    <span class="angle">—<span>°</span></span>
-                  </div>
-                  <input id="joint-${number}" type="range" min="-180" max="180" value="0" disabled />
-                </div>
-              `).join('')}
-            </div>
-            <div class="key-guide">
-              <span><kbd>←</kbd> <kbd>→</kbd> 角度を調整</span>
-              <span><kbd>Enter</kbd> 確定</span>
-            </div>
-            <button class="start-button" type="button" disabled>ゲームをはじめる<span aria-hidden="true">↗</span></button>
-            <p class="helper">操作とゲーム進行は、これから追加します。</p>
-          </section>
-        </aside>
+function showSelection(): void {
+  const signal = renderScreen(`
+    <section class="selection-screen" aria-labelledby="screen-title">
+      <h1 id="screen-title" tabindex="-1">顔を選択</h1>
+      <div class="face-grid" role="group" aria-label="福笑いをする人物">
+        ${people.map((name, index) => `
+          <button class="face-option" type="button" data-person="${index}"
+            aria-pressed="${selectedPerson === index}">
+            <span class="portrait-placeholder" aria-hidden="true">画像準備中</span>
+            <span class="person-name">${name}</span>
+            <span class="selected-mark" aria-hidden="true">✓</span>
+          </button>
+        `).join('')}
       </div>
+      <div class="selection-actions">
+        <button id="next-button" class="primary-button" type="button" ${selectedPerson === null ? 'disabled' : ''}>次へ</button>
+      </div>
+    </section>
+  `);
 
-      <section class="how-to" aria-labelledby="how-to-title">
-        <h2 id="how-to-title">遊び方</h2>
-        <ol>
-          <li><span>01</span><div><h3>顔を選択・記憶</h3><p>選んだ顔を5秒間表示します。</p></div></li>
-          <li><span>02</span><div><h3>関節角度を設定</h3><p>第1〜第3関節を順番に確定します。確定後は戻れません。</p></div></li>
-          <li><span>03</span><div><h3>結果を表示</h3><p>6パーツの配置後、完成した顔と得点を表示します。</p></div></li>
-        </ol>
-      </section>
-    </main>
-    <footer class="site-footer"><span>ロボットアーム福笑い</span><span>実世界指向システム / 授業制作</span></footer>
-  </div>
-`;
+  const next = app.querySelector<HTMLButtonElement>('#next-button');
+  app.querySelectorAll<HTMLButtonElement>('[data-person]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.person);
+      if (!Number.isInteger(index) || !people[index]) return;
+      selectedPerson = index;
+      app.querySelectorAll<HTMLButtonElement>('[data-person]').forEach((option) => {
+        option.setAttribute('aria-pressed', String(option === button));
+      });
+      if (next) next.disabled = false;
+    }, { signal });
+  });
+  next?.addEventListener('click', showGame, { signal });
+}
 
-const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas');
-if (!canvas) throw new Error('Canvasが見つかりません。');
-const disposeCanvas = mountCanvas(canvas);
+function showGame(): void {
+  if (selectedPerson === null) return;
+  const person = people[selectedPerson];
+  if (!person) return;
+
+  const signal = renderScreen(`
+    <section class="game-screen" aria-labelledby="screen-title">
+      <div class="game-heading">
+        <button id="back-button" class="back-button" type="button">← 顔選択へ</button>
+        <h1 id="screen-title" tabindex="-1">${person}</h1>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" aria-label="${person}の福笑いの描画領域">
+          ゲームの表示にはCanvasに対応したブラウザが必要です。
+        </canvas>
+        <div class="canvas-message">
+          <p>イラスト準備中</p>
+          <button class="primary-button" type="button" disabled>スタート</button>
+        </div>
+      </div>
+      <div class="joint-control" aria-label="現在の関節">
+        <span>第1関節</span>
+        <output class="angle" aria-label="関節の角度">—°</output>
+        <span class="key-guide"><kbd>←</kbd> <kbd>→</kbd> 調整 <span class="confirm-guide"><kbd>Enter</kbd> 確定</span></span>
+      </div>
+    </section>
+  `);
+
+  const canvas = app.querySelector<HTMLCanvasElement>('#game-canvas');
+  if (!canvas) throw new Error('Canvasが見つかりません。');
+  disposeCanvas = mountCanvas(canvas);
+  app.querySelector('#back-button')?.addEventListener('click', showSelection, { signal });
+}
+
+showSelection();
 
 if (import.meta.hot) {
-  import.meta.hot.dispose(disposeCanvas);
+  import.meta.hot.dispose(() => {
+    disposeCanvas?.();
+    disposeEvents?.();
+  });
 }

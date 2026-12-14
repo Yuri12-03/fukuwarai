@@ -24,13 +24,6 @@ export function mountCanvas(canvas: HTMLCanvasElement): () => void {
       }
     }
 
-    context.strokeStyle = '#ddd9ce';
-    context.lineWidth = 1;
-    context.setLineDash([5, 7]);
-    context.beginPath();
-    context.ellipse(width / 2, height * 0.47, Math.min(width * 0.28, 170), height * 0.32, 0, 0, Math.PI * 2);
-    context.stroke();
-    context.setLineDash([]);
   }
 
   const observer = new ResizeObserver(draw);
