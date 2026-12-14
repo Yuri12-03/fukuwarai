@@ -8,6 +8,7 @@ import {
   transformPoint,
 } from '../tmp/kinematics-tests/kinematics.js';
 import { ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES } from '../tmp/kinematics-tests/arm-config.js';
+import { createArmViewport, toCanvasPoint } from '../tmp/kinematics-tests/arm-viewport.js';
 
 function close(actual, expected, message = '') {
   assert.ok(Math.abs(actual - expected) < 1e-10, `${message}: ${actual} != ${expected}`);
@@ -130,4 +131,44 @@ test('無効なリンク長・角度・土台は明示的に拒否する', () =>
   assert.throws(() => forwardKinematics([5, 4, 3], [0, NaN, 0]), RangeError);
   assert.throws(() => forwardKinematics([5, 4, 3], [0, Infinity, 0]), RangeError);
   assert.throws(() => forwardKinematics([5, 4, 3], [0, 0, 0], { x: Infinity, y: 0 }), RangeError);
+});
+
+test('Canvas変換は数学座標の上向きと下向きを正しく反転する', () => {
+  const viewport = { scale: 10, origin: { x: 100, y: 200 } };
+  pointClose(toCanvasPoint({ x: 3, y: 4 }, viewport), 130, 160);
+  pointClose(toCanvasPoint({ x: -2, y: -3 }, viewport), 80, 230);
+  pointClose(toCanvasPoint({ x: 0, y: 0 }, viewport), 100, 200);
+});
+
+test('PC・縦長・横長の領域で初期アームが収まり、5:4:3が保たれる', () => {
+  const pose = forwardKinematics(ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES);
+  for (const [width, height] of [[974, 490], [308, 589], [700, 280]]) {
+    const viewport = createArmViewport(width, height);
+    const points = [...pose.jointFrames.map((frame) => frame.origin), pose.tipFrame.origin]
+      .map((point) => toCanvasPoint(point, viewport));
+    for (const point of points) {
+      assert.ok(point.x >= 24 && point.x <= width - 24);
+      assert.ok(point.y >= 24 && point.y <= height - 24);
+    }
+    const base = points[0];
+    assert.ok(base.x < width / 2 && base.y > height / 2, '土台は左下');
+    const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
+    close(lengths[0] / lengths[1], 5 / 4);
+    close(lengths[1] / lengths[2], 4 / 3);
+  }
+});
+
+test('Canvas変換で90°のリンクは画面上方向を向く', () => {
+  const pose = forwardKinematics([5, 4, 3], radians([90, 0, 0]));
+  const viewport = createArmViewport(800, 600);
+  const root = toCanvasPoint(pose.jointFrames[0].origin, viewport);
+  const tip = toCanvasPoint(pose.tipFrame.origin, viewport);
+  close(root.x, tip.x);
+  assert.ok(tip.y < root.y);
+});
+
+test('サイズ未確定・不正な描画領域では倍率を計算しない', () => {
+  for (const [width, height] of [[0, 100], [100, 0], [-1, 100], [Infinity, 100], [100, NaN]]) {
+    assert.throws(() => createArmViewport(width, height), RangeError);
+  }
 });

@@ -79,7 +79,25 @@ const pose = forwardKinematics(ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES);
 // 手先の向き：pose.tipAngleRadians → π/4（45°）
 ```
 
-これは独立した計算モジュールであり、画面への描画はIssue #4、キーボード操作はIssue #5で接続する。
+これは独立した計算モジュールであり、Issue #4で描画へ接続した。キーボード操作はIssue #5で接続する。
+
+## Canvas描画との接続（Issue #4）
+
+`src/canvas.ts`で初期角度の`forwardKinematics`を呼び、`drawArm`へ結果を渡す。
+`drawArm`は各関節の`origin`と手先の`origin`を順番に結び、リンク位置の再計算はしない。
+
+`createArmViewport`は16×12の論理領域を縦横共通の倍率で画面中央に収め、土台をその領域の左下(2, 2)に配置する。長さ5:4:3の比率と、計算に使う数学座標は変更しない。
+
+```text
+canvasX = originX + mathX × scale
+canvasY = originY - mathY × scale
+```
+
+yの符号を反転するため、数学座標の上向きはCanvasでも画面上方向になる。
+手先のグリッパーは中心を計算上の手先位置に合わせ、`-tipAngleRadians`で回転させる。
+Canvasの高DPI倍率は、この共通倍率とは別に描画コンテキストへ適用する。
+
+リサイズ時は新しい領域から倍率と原点を求め直して再描画する。顔選択へ戻る際には描画領域の監視とリサイズイベントを解除する。
 
 ## 検証
 

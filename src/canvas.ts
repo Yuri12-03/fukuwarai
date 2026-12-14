@@ -1,7 +1,14 @@
-/** Canvasの表示基盤。関節の位置計算・アーム描画は後続Issueで実装する。 */
+import { ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES } from './arm-config.js';
+import { drawArm } from './arm-renderer.js';
+import { createArmViewport } from './arm-viewport.js';
+import { forwardKinematics } from './kinematics.js';
+
+/** Canvasの表示基盤。初期姿勢のアームを順運動学の計算結果から描画する。 */
 export function mountCanvas(canvas: HTMLCanvasElement): () => void {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2Dを初期化できませんでした。');
+
+  const pose = forwardKinematics(ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES);
 
   function draw(): void {
     if (!context) return;
@@ -23,7 +30,7 @@ export function mountCanvas(canvas: HTMLCanvasElement): () => void {
         context.fill();
       }
     }
-
+    drawArm(context, pose, createArmViewport(width, height));
   }
 
   const observer = new ResizeObserver(draw);

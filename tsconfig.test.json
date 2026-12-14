@@ -9,5 +9,5 @@
     "rootDir": "./src",
     "outDir": "./tmp/kinematics-tests"
   },
-  "include": ["src/kinematics.ts", "src/arm-config.ts"]
+  "include": ["src/kinematics.ts", "src/arm-config.ts", "src/arm-viewport.ts"]
 }
