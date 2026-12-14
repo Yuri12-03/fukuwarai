@@ -1,5 +1,6 @@
 import './style.css';
 import { mountCanvas } from './canvas';
+import { INITIAL_JOINT_ANGLES } from './arm-config.js';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('アプリの表示先が見つかりません。');
@@ -74,7 +75,7 @@ function showGame(): void {
         <h1 id="screen-title" tabindex="-1">${person}</h1>
       </div>
       <div class="canvas-wrap">
-        <canvas id="game-canvas" aria-label="${person}の福笑いの描画領域">
+        <canvas id="game-canvas" aria-label="${person}の福笑いの描画領域。左下の土台から3本のリンクと関節、手先を表示。初期角度は45度・0度・0度。">
           ゲームの表示にはCanvasに対応したブラウザが必要です。
         </canvas>
         <div class="canvas-message">
@@ -84,7 +85,7 @@ function showGame(): void {
       </div>
       <div class="joint-control" aria-label="現在の関節">
         <span>第1関節</span>
-        <output class="angle" aria-label="関節の角度">—°</output>
+        <output class="angle" aria-label="関節の角度">${Math.round(INITIAL_JOINT_ANGLES[0] * 180 / Math.PI)}°</output>
         <span class="key-guide"><kbd>←</kbd> <kbd>→</kbd> 調整 <span class="confirm-guide"><kbd>Enter</kbd> 確定</span></span>
       </div>
     </section>
