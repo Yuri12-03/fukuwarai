@@ -3,6 +3,7 @@ import { mountCanvas } from './canvas';
 import { INITIAL_JOINT_ANGLES } from './arm-config.js';
 import { mountArmInput } from './arm-input.js';
 import { FACES, faceAssetUrl } from './face-assets.js';
+import { createPuzzleState, placePart, startPuzzle } from './part-placement.js';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 if (!root) throw new Error('アプリの表示先が見つかりません。');
@@ -87,6 +88,7 @@ function showGame(): void {
         </div>
       </div>
       <div class="joint-control" aria-label="現在の関節">
+        <span id="part-label" aria-live="polite">左眉（1 / 6）</span>
         <span id="joint-label" aria-live="polite">第1関節</span>
         <output id="joint-angle" class="angle" aria-label="関節の角度" aria-live="off">${Math.round(INITIAL_JOINT_ANGLES[0] * 180 / Math.PI)}°</output>
         <span class="key-guide"><kbd>←</kbd> <kbd>→</kbd> 調整 <span class="confirm-guide"><kbd>Enter</kbd> 確定</span></span>
@@ -101,16 +103,36 @@ function showGame(): void {
   const status = app.querySelector<HTMLParagraphElement>('#arm-status');
   const start = app.querySelector<HTMLButtonElement>('#arm-start');
   const jointLabel = app.querySelector<HTMLSpanElement>('#joint-label');
+  const controls = app.querySelector<HTMLDivElement>('.joint-control');
+  const partLabel = app.querySelector<HTMLSpanElement>('#part-label');
   const angle = app.querySelector<HTMLOutputElement>('#joint-angle');
+  let puzzle = createPuzzleState();
   const formatAngle = (radians: number) => `${Number((radians * 180 / Math.PI).toFixed(1))}°`;
   const input = mountArmInput(canvas, (state) => {
+    if (state.phase === 'complete' && puzzle.phase === 'playing') {
+      puzzle = placePart(puzzle, drawing.currentPlacement(state.anglesRadians));
+      if (puzzle.phase === 'playing') {
+        // キー押下状態も解除して、次のパーツを共通の初期姿勢から開始する。
+        input.start();
+        return;
+      }
+    }
     const editing = state.phase === 'editing';
-    const complete = state.phase === 'complete';
-    drawing.update(state.anglesRadians, editing ? state.activeJoint : null);
-    drawing.showReference(state.phase === 'ready');
-    if (message) message.hidden = editing;
-    if (status) status.textContent = complete ? '3関節を確定しました' : 'アーム操作';
+    const complete = puzzle.phase === 'complete';
+    drawing.update(state.anglesRadians, editing ? state.activeJoint : null, puzzle);
+    if (message) {
+      message.hidden = editing;
+      message.classList.toggle('result-message', complete);
+    }
+    const back = app.querySelector<HTMLButtonElement>('#back-button');
+    if (back) back.textContent = complete ? '顔を選び直す' : '← 顔選択へ';
+    if (status) status.textContent = complete ? '完成' : 'アーム操作';
     if (start) start.textContent = complete ? 'もう一度' : '操作を開始';
+    if (controls) controls.hidden = complete;
+    const part = face.parts[puzzle.placements.length];
+    if (partLabel && part) partLabel.textContent = `${part.name}（${puzzle.placements.length + 1} / 6）`;
+    canvas.setAttribute('aria-label', complete ? `${person}の福笑い完成結果` :
+      `${person}の${part?.name ?? ''}を配置。左右キーで角度を調整し、Enterで関節を確定します。`);
     const label = complete ? '確定角度（第1・第2・第3）' : `第${state.activeJoint + 1}関節`;
     if (jointLabel && jointLabel.textContent !== label) jointLabel.textContent = label;
     if (angle) angle.textContent = complete
@@ -122,7 +144,11 @@ function showGame(): void {
   }).catch(() => {
     if (!signal.aborted && status) status.textContent = '画像を読み込めませんでした。再読み込みしてください。';
   });
-  start?.addEventListener('click', () => input.start(), { signal });
+  start?.addEventListener('click', () => {
+    if (puzzle.phase === 'complete') { showGame(); return; }
+    puzzle = startPuzzle();
+    input.start();
+  }, { signal });
   disposeCanvas = () => {
     input.dispose();
     drawing.dispose();

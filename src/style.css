@@ -43,6 +43,7 @@ h1 { font-size: 24px; font-weight: 700; }
 #game-canvas:focus-visible { outline: 2px solid #a4ae9f; outline-offset: -3px; }
 .canvas-message { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .canvas-message p { font-size: 13px; color: #767d70; }
+.canvas-message.result-message { position: static; flex-direction: row; justify-content: center; padding: 12px; border-top: 1px solid #ddded3; }
 .joint-control { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 22px 0 0; font-size: 14px; }
 .angle { min-width: 48px; font-family: monospace; font-size: 24px; text-align: right; overflow-wrap: anywhere; }
 .key-guide { display: flex; align-items: center; gap: 5px; color: #657064; font-size: 12px; }
