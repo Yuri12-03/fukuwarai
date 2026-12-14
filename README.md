@@ -3,6 +3,8 @@
 3つの関節を順番に操作し、記憶した顔のパーツを配置するブラウザゲーム。
 筑波大学「実世界指向システム」の座標変換・順運動学を使った授業制作です。
 
+公開URL： https://yuri12-03.github.io/fukuwarai/
+
 ## 現在の状態
 
 TypeScript＋Viteの開発環境と、顔選択・ゲームの個別画面を用意しています。
@@ -87,4 +89,10 @@ Issue #3で、描画と独立した関節の位置計算を実装しました。
 Issue #4でアーム描画、Issue #5でキー操作を接続しました。
 Issue #6で顔素材と完成見本を追加しました。
 Issue #7で手先へのパーツ追従、6個の順次配置、顔の公開を接続しました。
-GitHub Pagesへのデプロイ設定はIssue #13で追加します。
+## 公開
+
+GitHub Pagesで公開します。mainの更新時にGitHub Actionsが依存関係のインストール・テスト・ビルドを行い、成功したビルドをデプロイします。PRではテストとビルドだけを実行します。
+GitHubのSettings → Pages → Sourceは「GitHub Actions」を指定します。
+公開ビルドのパスは`/fukuwarai/`、開発サーバーは従来どおり`/`です。`npm run preview`ではターミナルに表示される`/fukuwarai/`付きURLを開いてください。
+
+設定の参考：[ViteのGitHub Pages公開手順](https://vite.dev/guide/static-deploy.html#github-pages)、[GitHub Pagesのカスタムワークフロー](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
