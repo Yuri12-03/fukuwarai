@@ -2,13 +2,15 @@ import { ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES } from './arm-config.js';
 import { drawArm } from './arm-renderer.js';
 import { createArmViewport } from './arm-viewport.js';
 import { forwardKinematics } from './kinematics.js';
+import type { Triple } from './kinematics.js';
 
-/** Canvasの表示基盤。初期姿勢のアームを順運動学の計算結果から描画する。 */
-export function mountCanvas(canvas: HTMLCanvasElement): () => void {
+/** 描画の更新と破棄を分け、キー操作から角度を反映できるようにする。 */
+export function mountCanvas(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2Dを初期化できませんでした。');
 
-  const pose = forwardKinematics(ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES);
+  let pose = forwardKinematics(ARM_LINK_LENGTHS, INITIAL_JOINT_ANGLES);
+  let activeJoint: 0 | 1 | 2 | null = null;
 
   function draw(): void {
     if (!context) return;
@@ -16,8 +18,10 @@ export function mountCanvas(canvas: HTMLCanvasElement): () => void {
     if (width === 0 || height === 0) return;
 
     const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
 
@@ -30,7 +34,7 @@ export function mountCanvas(canvas: HTMLCanvasElement): () => void {
         context.fill();
       }
     }
-    drawArm(context, pose, createArmViewport(width, height));
+    drawArm(context, pose, createArmViewport(width, height), activeJoint);
   }
 
   const observer = new ResizeObserver(draw);
@@ -38,8 +42,15 @@ export function mountCanvas(canvas: HTMLCanvasElement): () => void {
   window.addEventListener('resize', draw);
   draw();
 
-  return () => {
-    observer.disconnect();
-    window.removeEventListener('resize', draw);
+  return {
+    update(anglesRadians: Triple, joint: 0 | 1 | 2 | null): void {
+      pose = forwardKinematics(ARM_LINK_LENGTHS, anglesRadians);
+      activeJoint = joint;
+      draw();
+    },
+    dispose(): void {
+      observer.disconnect();
+      window.removeEventListener('resize', draw);
+    },
   };
 }
